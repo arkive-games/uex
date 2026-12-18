@@ -30,6 +30,7 @@ public static class ExportRunner
         int packages = 0, textures = 0, rawFiles = 0, decodedData = 0, done = 0;
         var errors = new ConcurrentBag<string>();
         var game = provider.Versions.Game;
+        var textureOptions = new ExportOptions(textureFormat: ETextureFormat.Png, exportHdrTexturesAsHdr: false);
         Aion2Dat.Warmup(provider, game);
         Parallel.ForEach(targets, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, vpath =>
         {
@@ -46,9 +47,9 @@ public static class ExportRunner
                     foreach (var export in exports)
                     {
                         if (export is not UTexture texture) continue;
-                        var decoded = texture.Decode();
+                        var decoded = texture.Decode(textureOptions);
                         if (decoded is null) continue;
-                        var png = decoded.Encode(ETextureFormat.Png, false, out _);
+                        var png = decoded.Encode(textureOptions, out _);
                         WriteBytes(profile.OutputDir, OutputPaths.ForTexturePng(vpath, texture.Name, textureIndex++), png);
                         Interlocked.Increment(ref textures);
                     }
