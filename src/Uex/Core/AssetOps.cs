@@ -38,9 +38,10 @@ public static class AssetOps
         foreach (var export in package.GetExports())
         {
             if (export is not UTexture texture) continue;
-            var decoded = texture.Decode()
+            var options = new ExportOptions(textureFormat: ETextureFormat.Png, exportHdrTexturesAsHdr: false);
+            var decoded = texture.Decode(options)
                 ?? throw new UexException($"Texture failed to decode: {vpath}");
-            var png = decoded.Encode(ETextureFormat.Png, false, out _);
+            var png = decoded.Encode(options, out _);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
             File.WriteAllBytes(outPath, png);
             return Path.GetFullPath(outPath);
